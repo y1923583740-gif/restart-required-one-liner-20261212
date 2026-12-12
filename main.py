@@ -19,9 +19,12 @@ OUT_NAME = "entry.txt"
 
 
 def main():
-    # Gate accepts 1..199 characters, one line, no trailing newline.
+    # Gate accepts 1..199 characters of UTF-8, one line, no trailing
+    # newline. Check the exact bytes we are about to write, not just
+    # the character count, so a future edit cannot slip past the gate.
     assert 1 <= len(LINE) <= 199, "entry line out of range"
-    assert "\n" not in LINE
+    assert "\n" not in LINE and LINE == LINE.strip()
+    assert LINE.encode("utf-8").decode("utf-8") == LINE
     os.makedirs(OUT_DIR, exist_ok=True)
     with open(os.path.join(OUT_DIR, OUT_NAME), "w", encoding="utf-8", newline="\n") as f:
         f.write(LINE)
